@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Đăng Ký — CyberChat{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="panel">
+    <div class="section-label">// SCREEN_03</div>
+    <h1>TẠO TÀI KHOẢN MỚI</h1>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}
+        <div class="flash-list">
+          {% for cat, msg in msgs %}
+            <div class="flash {{ cat }}">{% if cat == 'error' %}⚠{% else %}✓{% endif %} {{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label>TÊN ĐĂNG NHẬP</label>
+        <input type="text" name="username" placeholder="Chỉ dùng chữ và số" pattern="[A-Za-z0-9_]+" required/>
+      </div>
+      <div class="form-group">
+        <label>MẬT KHẨU</label>
+        <input type="password" name="password" placeholder="Tối thiểu 4 ký tự" minlength="4" required/>
+      </div>
+      <div class="form-group">
+        <label>XÁC NHẬN MẬT KHẨU</label>
+        <input type="password" name="confirm" placeholder="Nhập lại mật khẩu" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">TẠO TÀI KHOẢN</button>
+    </form>
+
+    <div style="margin-top:1.2rem; text-align:center; font-size:0.8rem; color:var(--dim);">
+      Đã có tài khoản? <a class="link" href="/login">Đăng nhập</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

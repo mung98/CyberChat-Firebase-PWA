@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#d4a017"/>
+  <link rel="manifest" href="/static/manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <title>{% block title %}CyberChat{% endblock %}</title>
+  <style>
+    :root {
+      --gold:    #d4a017;
+      --gold2:   #f0c040;
+      --amber:   #ff8c00;
+      --bg:      #0a0a0f;
+      --bg2:     #0f0f1a;
+      --bg3:     #141428;
+      --panel:   #111120;
+      --border:  #2a2a4a;
+      --text:    #c8c8e8;
+      --dim:     #6868a0;
+      --danger:  #ff3366;
+      --success: #00e5a0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Share Tech Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.06) 2px,
+        rgba(0,0,0,0.06) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Grid background */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(212,160,23,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,160,23,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.95);
+      border-bottom: 1px solid var(--gold);
+      padding: 0.75rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 0 20px rgba(212,160,23,0.2);
+    }
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--gold);
+      letter-spacing: 3px;
+      text-decoration: none;
+      text-shadow: 0 0 10px rgba(212,160,23,0.5);
+    }
+    .nav-logo span { color: var(--amber); }
+    .nav-links { display: flex; gap: 1rem; align-items: center; }
+    .nav-links a {
+      color: var(--dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      text-shadow: 0 0 6px var(--gold);
+    }
+    .nav-user {
+      color: var(--gold2);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    /* ── Page wrapper ── */
+    .page {
+      position: relative; z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+    /* ── Panel ── */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      padding: 2rem;
+      position: relative;
+    }
+    .panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--amber), var(--gold), transparent);
+    }
+
+    /* ── Headings ── */
+    h1, h2 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+    }
+    h1 { font-size: 1.4rem; font-weight: 800; }
+    h2 { font-size: 1.1rem; font-weight: 600; }
+    .section-label {
+      font-size: 0.7rem;
+      color: var(--dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Form elements ── */
+    .form-group { margin-bottom: 1.2rem; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--dim);
+      letter-spacing: 2px;
+      margin-bottom: 0.4rem;
+    }
+    input[type=text], input[type=password], textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      padding: 0.7rem 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(212,160,23,0.25);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Buttons ── */
+    .btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 0.7rem 1.8rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #0a0a0f;
+    }
+    .btn-primary:hover {
+      background: var(--gold2);
+      box-shadow: 0 0 15px rgba(212,160,23,0.5);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+    .btn-ghost:hover {
+      background: rgba(212,160,23,0.1);
+      box-shadow: 0 0 10px rgba(212,160,23,0.2);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .btn-danger:hover {
+      background: rgba(255,51,102,0.1);
+    }
+    .btn-block { width: 100%; text-align: center; }
+
+    /* ── Flash messages ── */
+    .flash-list { margin-bottom: 1.2rem; }
+    .flash {
+      padding: 0.6rem 1rem;
+      font-size: 0.8rem;
+      border-left: 3px solid;
+      margin-bottom: 0.5rem;
+    }
+    .flash.error   { border-color: var(--danger); background: rgba(255,51,102,0.08); color: var(--danger); }
+    .flash.success { border-color: var(--success); background: rgba(0,229,160,0.08); color: var(--success); }
+
+    /* ── Link ── */
+    a.link {
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.8rem;
+    }
+    a.link:hover { text-shadow: 0 0 6px var(--gold); }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 1rem;
+      color: var(--dim);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+  </style>
+  {% block extra_style %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/">CYBER<span>CHAT</span></a>
+  <div class="nav-links">
+    {% if session.username %}
+      <span class="nav-user">[ {{ session.username }} ]</span>
+      <a href="/board">BOARD</a>
+      <a href="/settings">SETTINGS</a>
+      <a href="/logout">LOGOUT</a>
+    {% else %}
+      <a href="/login">LOGIN</a>
+      <a href="/register">REGISTER</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>CYBERCHAT PWA &nbsp;|&nbsp; FLASK + SERVICE WORKER &nbsp;|&nbsp; © 2024</footer>
+
+<script>
+  // PWA Service Worker registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/static/sw.js')
+        .then(reg => console.log('[SW] Registered:', reg.scope))
+        .catch(err => console.warn('[SW] Failed:', err));
+    });
+  }
+</script>
+{% block extra_script %}{% endblock %}
+</body>
+</html>

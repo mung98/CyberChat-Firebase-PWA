@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Board — CyberChat{% endblock %}
+
+{% block extra_style %}
+<style>
+  .page { max-width: 760px; }
+  .msg-list { margin-bottom: 1.5rem; max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; }
+  .msg-list::-webkit-scrollbar { width: 4px; }
+  .msg-list::-webkit-scrollbar-track { background: var(--bg2); }
+  .msg-list::-webkit-scrollbar-thumb { background: var(--gold); }
+  .msg-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: 0.75rem 1rem;
+    animation: slideIn 0.3s ease;
+  }
+  .msg-item.mine { border-left-color: var(--amber); background: rgba(212,160,23,0.05); }
+  @keyframes slideIn { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:none; } }
+  .msg-header { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
+  .msg-user { color: var(--gold); font-size: 0.8rem; font-family: 'Orbitron', sans-serif; }
+  .msg-time { color: var(--dim); font-size: 0.7rem; }
+  .msg-text { color: var(--text); font-size: 0.9rem; line-height: 1.5; }
+  .msg-empty { text-align:center; color:var(--dim); padding:2rem; font-size:0.8rem; letter-spacing:2px; }
+  .compose-area { display: flex; gap: 0.75rem; align-items: flex-end; }
+  .compose-area textarea { flex: 1; margin-bottom: 0; }
+  .board-stats {
+    display: flex; gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat { font-size: 0.75rem; color: var(--dim); }
+  .stat span { color: var(--gold); font-family: 'Orbitron', sans-serif; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="panel">
+    <div class="section-label">// SCREEN_02</div>
+    <h1>BẢNG TIN CHUNG</h1>
+
+    <div class="board-stats">
+      <div class="stat">TIN NHẮN: <span>{{ messages|length }}</span></div>
+      <div class="stat">TRẠNG THÁI: <span style="color:var(--success)">ONLINE</span></div>
+    </div>
+
+    <div class="msg-list" id="msgList">
+      {% if messages %}
+        {% for m in messages %}
+          <div class="msg-item {% if m.user == username %}mine{% endif %}">
+            <div class="msg-header">
+              <span class="msg-user">{{ m.user }}</span>
+              <span class="msg-time">{{ m.time }}</span>
+            </div>
+            <div class="msg-text">{{ m.text }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="msg-empty">[ CHƯA CÓ TIN NHẮN NÀO ]</div>
+      {% endif %}
+    </div>
+
+    <form method="POST">
+      <div class="compose-area">
+        <textarea name="content" placeholder="Nhập tin nhắn của bạn..." rows="2" required></textarea>
+        <button type="submit" class="btn btn-primary">GỬI</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+  // Auto-scroll to bottom
+  const list = document.getElementById('msgList');
+  if (list) list.scrollTop = list.scrollHeight;
+</script>
+{% endblock %}

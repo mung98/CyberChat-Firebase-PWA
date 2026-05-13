@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Cài Đặt — CyberChat{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="panel">
+    <div class="section-label">// SCREEN_04</div>
+    <h1>ĐỔI MẬT KHẨU</h1>
+
+    <div style="margin-bottom:1.5rem; padding:0.75rem 1rem; border:1px solid var(--border); background:var(--bg2); font-size:0.8rem; color:var(--dim);">
+      TÀI KHOẢN HIỆN TẠI: <span style="color:var(--gold); font-family:'Orbitron',sans-serif;">{{ username }}</span>
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}
+        <div class="flash-list">
+          {% for cat, msg in msgs %}
+            <div class="flash {{ cat }}">{% if cat == 'error' %}⚠{% else %}✓{% endif %} {{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label>MẬT KHẨU HIỆN TẠI</label>
+        <input type="password" name="current" placeholder="Nhập mật khẩu hiện tại" required/>
+      </div>
+      <div class="form-group">
+        <label>MẬT KHẨU MỚI</label>
+        <input type="password" name="new_pw" placeholder="Tối thiểu 4 ký tự" minlength="4" required/>
+      </div>
+      <div class="form-group">
+        <label>XÁC NHẬN MẬT KHẨU MỚI</label>
+        <input type="password" name="confirm" placeholder="Nhập lại mật khẩu mới" required/>
+      </div>
+      <div style="display:flex; gap:1rem;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">CẬP NHẬT MẬT KHẨU</button>
+        <a href="/board" class="btn btn-ghost">HỦY</a>
+      </div>
+    </form>
+
+    <div style="margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border);">
+      <a href="/logout" class="btn btn-danger btn-block" style="text-align:center;">ĐĂNG XUẤT</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
